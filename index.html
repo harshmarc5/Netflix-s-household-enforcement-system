@@ -802,4 +802,560 @@
       <div class="rc-card-label">Behavioral exploitation</div>
       <div class="rc-card-title">Users adapt — they don't convert under friction</div>
       <div class="rc-card-body">This isn't a sophisticated hack. The user noticed offline mode works without restriction and combined it with turning internet back on. It's "feature composition" — two intended behaviors whose intersection produces an unintended outcome. When enforcement increases friction without perceived value, users find another path.</div>
-      <
+      <div class="rc-insight">"This is not just a technical gap. It reflects a deeper behavioral pattern: users don't convert under friction — they adapt."</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BUSINESS IMPACT -->
+<section id="impact">
+  <div class="section-label">Business Impact</div>
+  <div class="section-title">What's at Stake</div>
+  <div class="impact-grid">
+    <div class="impact-card">
+      <div class="impact-num">$25M–$75M</div>
+      <div class="impact-label">Realistic annual revenue exposure range</div>
+      <div class="impact-caveat">Based on funnel model below. Directional — validate via A/B before committing to a number.</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num" data-target="300" data-suffix="K">0</div>
+      <div class="impact-label">Estimated lost conversions / year</div>
+      <div class="impact-caveat">Users who would have paid but used the workaround instead. Conservative 10% willingness-to-pay assumption.</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-num">HIGH</div>
+      <div class="impact-label">Brand trust risk severity</div>
+      <div class="impact-caveat">Paying Extra Member seat users feel cheated when others access the same feature for free.</div>
+    </div>
+  </div>
+
+  <!-- FUNNEL -->
+  <div class="funnel-box">
+    <div class="funnel-title">Revenue impact funnel — the right way to model this</div>
+    <div class="funnel-steps">
+      <div class="funnel-step">
+        <div class="fs-num">300M</div>
+        <div class="fs-label">Total subscribers</div>
+        <div class="fs-rate">Starting point</div>
+      </div>
+      <div class="funnel-step">
+        <div class="fs-num">30M</div>
+        <div class="fs-label">Get blocked by household wall</div>
+        <div class="fs-rate">10% of base</div>
+      </div>
+      <div class="funnel-step">
+        <div class="fs-num">3M</div>
+        <div class="fs-label">Would actually pay for Extra seat</div>
+        <div class="fs-rate">10% conversion intent</div>
+      </div>
+      <div class="funnel-step">
+        <div class="fs-num">300K</div>
+        <div class="fs-label">Use workaround instead of paying</div>
+        <div class="fs-rate">10% find the bypass</div>
+      </div>
+      <div class="funnel-step">
+        <div class="fs-num">$25M–$75M</div>
+        <div class="fs-label">Annual revenue not captured</div>
+        <div class="fs-rate">300K &times; $7–$25 &times; 12</div>
+      </div>
+    </div>
+    <div class="funnel-note">The loss is NOT from all 300M users — it's from the subset who were close to converting but didn't. Price varies by market: US ~$7–9/month, India ~₹149 (~$1.80). Range reflects that uncertainty.</div>
+    <div class="range-box">
+      <div class="range-side">
+        <div class="rs-label">Conservative estimate</div>
+        <div class="rs-val">$25M</div>
+        <div class="rs-assumption">India-weighted markets, lower seat price, 5% bypass rate among willing-to-pay users</div>
+      </div>
+      <div class="range-side">
+        <div class="rs-label">Upper bound estimate</div>
+        <div class="rs-val">$75M</div>
+        <div class="rs-assumption">US/EU markets, $9 seat price, 25% bypass rate as workaround spreads via Reddit/YouTube</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- USER RESEARCH — UNIFIED SINGLE SECTION -->
+<section id="uservoice">
+  <div class="ur-header">
+    <div class="section-label">Primary Research</div>
+    <div class="section-title" style="margin-bottom:12px;">User Research &amp; Sentiment Analysis</div>
+    <div class="ur-badge-row">
+      <div class="ur-badge"><div class="ur-badge-dot reddit"></div>Source: r/netflix public threads</div>
+      <div class="ur-badge"><div class="ur-badge-dot anon"></div>Anonymised &amp; paraphrased</div>
+      <div class="ur-badge"><div class="ur-badge-dot" style="background:var(--text-dim)"></div>6 quotes · 3 signal types</div>
+    </div>
+  </div>
+
+  <!-- SINGLE unified scroll track — all 6 quotes, mixed categories -->
+  <div class="ur-track-outer">
+    <div class="ur-track">
+
+      <!-- Quote 1 — Workaround -->
+      <div class="ur-card">
+        <div class="ur-pill pill-adapt"><span class="ur-pill-dot"></span>Workaround Behaviour</div>
+        <p class="ur-quote">"I discovered that enabling airplane mode, opening the app, then disabling it <em>bypasses the household block entirely.</em> The mobile app allows offline access via downloads — that's what makes it possible."</p>
+        <div class="ur-context">Mobile user &middot; 34 upvotes &middot; 128 follow-up replies</div>
+      </div>
+
+      <!-- Quote 2 — Workaround -->
+      <div class="ur-card">
+        <div class="ur-pill pill-adapt"><span class="ur-pill-dot"></span>Workaround Behaviour</div>
+        <p class="ur-quote">"Once I found the offline workaround, I was able to stream as usual after reconnecting. <em>It felt seamless — no indication anything had changed system-side.</em>"</p>
+        <div class="ur-context">Android user &middot; Shared account context</div>
+      </div>
+
+      <!-- Quote 3 — False Positive -->
+      <div class="ur-card">
+        <div class="ur-pill pill-falsepos"><span class="ur-pill-dot"></span>False Positive</div>
+        <p class="ur-quote">"I work from home with two broadband connections for redundancy. <em>Netflix flags my own devices as unauthorised</em> when I switch between them — I am the sole account holder and never leave my home."</p>
+        <div class="ur-context">Home-office user &middot; Dual broadband &middot; 21 upvotes</div>
+      </div>
+
+      <!-- Quote 4 — False Positive -->
+      <div class="ur-card">
+        <div class="ur-pill pill-falsepos"><span class="ur-pill-dot"></span>False Positive</div>
+        <p class="ur-quote">"I received the restriction notice while connected via ethernet on a desktop PC. <em>The system asked me to connect to Wi-Fi — which is physically impossible on this device.</em>"</p>
+        <div class="ur-context">Desktop / ethernet user &middot; No Wi-Fi available</div>
+      </div>
+
+      <!-- Quote 5 — Churn Risk -->
+      <div class="ur-card">
+        <div class="ur-pill pill-churnrisk"><span class="ur-pill-dot"></span>Churn Risk</div>
+        <p class="ur-quote">"I pay for this service. It is used only on my phone and TV at home. I am now being told my phone is not part of my household. <em>I am close to cancelling my subscription.</em>"</p>
+        <div class="ur-context">Solo payer &middot; Family usage &middot; Basic plan &middot; 6 upvotes</div>
+      </div>
+
+      <!-- Quote 6 — Churn Risk -->
+      <div class="ur-card">
+        <div class="ur-pill pill-churnrisk"><span class="ur-pill-dot"></span>Churn Risk</div>
+        <p class="ur-quote">"I used this service without issue last night. Today I am blocked. <em>With advertisements now added and this restriction on top, I am reconsidering my subscription entirely.</em>"</p>
+        <div class="ur-context">Standard plan &middot; Unexpected restriction &middot; 5 upvotes</div>
+      </div>
+
+      <!-- Duplicate set for seamless infinite loop -->
+      <div class="ur-card">
+        <div class="ur-pill pill-adapt"><span class="ur-pill-dot"></span>Workaround Behaviour</div>
+        <p class="ur-quote">"I discovered that enabling airplane mode, opening the app, then disabling it <em>bypasses the household block entirely.</em> The mobile app allows offline access via downloads — that's what makes it possible."</p>
+        <div class="ur-context">Mobile user &middot; 34 upvotes &middot; 128 follow-up replies</div>
+      </div>
+      <div class="ur-card">
+        <div class="ur-pill pill-adapt"><span class="ur-pill-dot"></span>Workaround Behaviour</div>
+        <p class="ur-quote">"Once I found the offline workaround, I was able to stream as usual after reconnecting. <em>It felt seamless — no indication anything had changed system-side.</em>"</p>
+        <div class="ur-context">Android user &middot; Shared account context</div>
+      </div>
+      <div class="ur-card">
+        <div class="ur-pill pill-falsepos"><span class="ur-pill-dot"></span>False Positive</div>
+        <p class="ur-quote">"I work from home with two broadband connections for redundancy. <em>Netflix flags my own devices as unauthorised</em> when I switch between them — I am the sole account holder and never leave my home."</p>
+        <div class="ur-context">Home-office user &middot; Dual broadband &middot; 21 upvotes</div>
+      </div>
+      <div class="ur-card">
+        <div class="ur-pill pill-falsepos"><span class="ur-pill-dot"></span>False Positive</div>
+        <p class="ur-quote">"I received the restriction notice while connected via ethernet on a desktop PC. <em>The system asked me to connect to Wi-Fi — which is physically impossible on this device.</em>"</p>
+        <div class="ur-context">Desktop / ethernet user &middot; No Wi-Fi available</div>
+      </div>
+      <div class="ur-card">
+        <div class="ur-pill pill-churnrisk"><span class="ur-pill-dot"></span>Churn Risk</div>
+        <p class="ur-quote">"I pay for this service. It is used only on my phone and TV at home. I am now being told my phone is not part of my household. <em>I am close to cancelling my subscription.</em>"</p>
+        <div class="ur-context">Solo payer &middot; Family usage &middot; Basic plan &middot; 6 upvotes</div>
+      </div>
+      <div class="ur-card">
+        <div class="ur-pill pill-churnrisk"><span class="ur-pill-dot"></span>Churn Risk</div>
+        <p class="ur-quote">"I used this service without issue last night. Today I am blocked. <em>With advertisements now added and this restriction on top, I am reconsidering my subscription entirely.</em>"</p>
+        <div class="ur-context">Standard plan &middot; Unexpected restriction &middot; 5 upvotes</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- THREE INSIGHT BLOCKS — compact, one per signal type -->
+  <div class="ur-insight-strip">
+    <div class="ur-insight-block">
+      <div class="ur-ib-label">Workaround Behaviour</div>
+      <div class="ur-ib-text">Users bypass the wall through <strong>accidental feature discovery</strong>, not deliberate hacking. With 128 replies on a single thread, spread is already viral. This is a <strong>conversion funnel leak</strong>, not a fringe case.</div>
+    </div>
+    <div class="ur-insight-block">
+      <div class="ur-ib-label">False Positive Enforcement</div>
+      <div class="ur-ib-text">The IP-based detection model fails for <strong>dual-broadband home offices, wired PCs, and multi-network households</strong> — all legitimate use cases. Aggressive enforcement is creating churn risk among paying subscribers who have no intent to share.</div>
+    </div>
+    <div class="ur-insight-block">
+      <div class="ur-ib-label">Churn Risk Signal</div>
+      <div class="ur-ib-text">Affected users are <strong>re-evaluating their subscription value</strong>, compounded by ad-tier additions and price increases. Fixing the technical gap alone will not recover trust — the <strong>communication strategy must also change.</strong></div>
+    </div>
+  </div>
+
+  <!-- Ethical disclaimer -->
+  <div class="ur-disclaimer">
+    <div class="ur-disclaimer-icon">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#6b6b6b" stroke-width="1"/><line x1="8" y1="7" x2="8" y2="11" stroke="#6b6b6b" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="5.2" r="0.8" fill="#6b6b6b"/></svg>
+    </div>
+    <div class="ur-disclaimer-text"><strong>Ethical note:</strong> Quotes are anonymised and paraphrased from public Reddit discussions to preserve user privacy while capturing authentic sentiment. Usernames, profile images, and identifiable details have been removed. This constitutes qualitative secondary research — not verbatim reproduction.</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SOLUTIONS -->
+<section id="solutions">
+  <div class="section-label">Top Picks for You</div>
+  <div class="section-title">Three Solutions, One Recommendation</div>
+  <div class="sol-grid">
+    <div class="sol-card featured" onclick="toggleSol(this)">
+      <div class="sol-card-top" style="background:linear-gradient(135deg,#160606,#2a0d0d);">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="20" stroke="#E50914" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M20 32 Q26 24 32 32 Q38 40 44 32" stroke="#E50914" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="4" fill="#E50914" opacity="0.3"/>
+          <circle cx="32" cy="32" r="2" fill="#E50914"/>
+          <path d="M32 20 L32 16 M44 32 L48 32" stroke="#E50914" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="32" cy="32" r="8" stroke="#E50914" stroke-width="0.5" opacity="0.3"/>
+        </svg>
+        <div class="sol-badge">Recommended</div>
+      </div>
+      <div class="sol-card-body">
+        <div class="sol-num">SOLUTION 01</div>
+        <div class="sol-title">Reconnect-event household revalidation</div>
+        <div class="sol-desc">When app detects offline → online transition after 60+ seconds, silently fire a household-status API call before resuming streaming. Pass = seamless. Fail = existing wall.</div>
+        <div class="sol-tags">
+          <span class="sol-tag tag-green">4–6 weeks</span>
+          <span class="sol-tag tag-green">Low effort</span>
+          <span class="sol-tag tag-green">High impact</span>
+          <span class="sol-tag tag-red">Debounce tuning</span>
+        </div>
+      </div>
+      <div class="sol-expand">
+        <div class="sol-expand-inner"><strong style="color:var(--text);">User flow:</strong> Offline session → Wi-Fi ON → background /household-status call → pass: seamless resume / fail: existing wall shown.<br><br><strong style="color:var(--text);">Why this wins:</strong> Closes the exact gap. Uses existing enforcement UI. No token schema changes. Debounce protects commuters. MVP-ready in 6 weeks.</div>
+      </div>
+    </div>
+    <div class="sol-card" onclick="toggleSol(this)">
+      <div class="sol-card-top" style="background:linear-gradient(135deg,#06060e,#0d0d1e);">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <rect x="18" y="28" width="28" height="20" rx="3" stroke="#6b7280" stroke-width="1.5"/>
+          <path d="M24 28V22a8 8 0 0116 0v6" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="32" cy="38" r="3" fill="#6b7280" opacity="0.5"/>
+          <path d="M32 38v4" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M44 20 L48 16 M48 20 L44 16" stroke="#ffa500" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="46" cy="18" r="5" stroke="#ffa500" stroke-width="1" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="sol-card-body">
+        <div class="sol-num">SOLUTION 02</div>
+        <div class="sol-title">Session token household validity TTL</div>
+        <div class="sol-desc">Encode short household-validity expiry (4h) into session tokens. On expiry, background re-check fires before streaming continues — regardless of how session was established.</div>
+        <div class="sol-tags">
+          <span class="sol-tag tag-gray">10–14 weeks</span>
+          <span class="sol-tag tag-gray">High effort</span>
+          <span class="sol-tag tag-green">Systemic fix</span>
+          <span class="sol-tag tag-red">Token schema change</span>
+        </div>
+      </div>
+      <div class="sol-expand">
+        <div class="sol-expand-inner"><strong style="color:var(--text);">Best for Q3:</strong> Covers all bypass vectors, not just offline-to-online. Requires all-client token schema migration. Fund as platform security hardening — ship S1 first.</div>
+      </div>
+    </div>
+    <div class="sol-card" onclick="toggleSol(this)">
+      <div class="sol-card-top" style="background:linear-gradient(135deg,#060e06,#0d1e0d);">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <rect x="16" y="24" width="32" height="24" rx="3" stroke="#4ade80" stroke-width="1.5" opacity="0.6"/>
+          <path d="M24 24V20a8 8 0 0116 0v4" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+          <path d="M32 36 L32 16" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 2"/>
+          <circle cx="32" cy="14" r="3" fill="#4ade80" opacity="0.5"/>
+          <path d="M28 38 L36 38" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="sol-card-body">
+        <div class="sol-num">SOLUTION 03</div>
+        <div class="sol-title">Offline-session flagging + gatecheck</div>
+        <div class="sol-desc">Flag any session established offline as "household-unchecked." When streaming is requested with internet available, run household check before allowing stream — not downloads.</div>
+        <div class="sol-tags">
+          <span class="sol-tag tag-gray">6–8 weeks</span>
+          <span class="sol-tag tag-gray">Medium effort</span>
+          <span class="sol-tag tag-green">Streaming only</span>
+          <span class="sol-tag tag-red">Flag persistence risk</span>
+        </div>
+      </div>
+      <div class="sol-expand">
+        <div class="sol-expand-inner"><strong style="color:var(--text);">Belt-and-suspenders:</strong> Doesn't interfere with download playback. Targeted. But relies on session state flag persisting correctly — introduces new failure mode if flag is dropped.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- METRICS -->
+<section id="metrics">
+  <div class="section-label">Success Criteria</div>
+  <div class="section-title">How We Know It Worked</div>
+  <div class="metrics-main">
+    <div class="nsm-label">North Star Metric</div>
+    <div class="nsm-value">Extra Member seat conversion rate — household-flagged devices</div>
+    <div class="nsm-desc">% of devices that hit the household wall AND purchased an Extra Member seat within 7 days. This is the only metric that tells us whether closing the bypass drives revenue or just drives churn.</div>
+  </div>
+  <div class="metrics-grid">
+    <div class="metric-pill">
+      <div class="mp-type">Engagement</div>
+      <div class="mp-metric">Watch hours / non-household device</div>
+      <div class="mp-detail">Should decrease in treatment group if bypass is closed cleanly</div>
+    </div>
+    <div class="metric-pill">
+      <div class="mp-type">Conversion</div>
+      <div class="mp-metric">Weekly Extra Member purchases</div>
+      <div class="mp-detail">Look for week-over-week uplift in treatment vs control</div>
+    </div>
+    <div class="metric-pill">
+      <div class="mp-type">Retention guardrail</div>
+      <div class="mp-metric">Churn rate — wall-hit users</div>
+      <div class="mp-detail">If treatment churns significantly more, pause rollout immediately</div>
+    </div>
+    <div class="metric-pill">
+      <div class="mp-type">Health</div>
+      <div class="mp-metric">False-positive household wall rate</div>
+      <div class="mp-detail">Reconnect-check failures for confirmed household members. Near 0%.</div>
+    </div>
+  </div>
+  <div class="ab-box">
+    <div class="ab-title">A/B test design</div>
+    <div class="ab-grid">
+      <div class="ab-side">
+        <div class="ab-side-label">Treatment</div>
+        <div class="ab-side-val">Reconnect-event household revalidation enabled (60s debounce). Applied to accounts with ≥1 non-household device flagged in last 30 days. 50/50 split within segment.</div>
+      </div>
+      <div class="ab-side">
+        <div class="ab-side-label">Control</div>
+        <div class="ab-side-val">Current behavior — household check at session start only. Same segment. 3-week minimum duration. Guardrail: pause if churn delta exceeds 0.5pp in treatment group.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RECOMMENDATION -->
+<section id="recommendation">
+  <div class="rec-content">
+    <div class="section-label" style="justify-content:center;margin-bottom:24px;">The Verdict</div>
+    <div class="rec-quote">Netflix's enforcement is <em>point-in-time.</em> The user's consumption is <em>continuous.</em> That gap between when we check and when they watch is exactly where this bypass lives — and it's fixable in six weeks.</div>
+    <div class="rec-attribution">— PM Narrative Anchor · Open with this in the interview</div>
+    <div class="rec-steps">
+      <div class="rec-step">
+        <div class="rs-week">WEEKS 1–2</div>
+        <div class="rs-title">Engineering spec + API review</div>
+        <div class="rs-body">Confirm /household-status endpoint capacity. Define debounce parameters. Agree on false-positive threshold that triggers rollback.</div>
+      </div>
+      <div class="rec-step">
+        <div class="rs-week">WEEKS 3–4</div>
+        <div class="rs-title">Client implementation</div>
+        <div class="rs-body">Android + iOS: network state change listener + reconnect-event hook. Background API call. No new UI — surface existing wall on failure.</div>
+      </div>
+      <div class="rec-step">
+        <div class="rs-week">WEEKS 5–6</div>
+        <div class="rs-title">QA, staged rollout, monitor</div>
+        <div class="rs-body">Flaky network simulation. Traveler edge case audit. 5% → 25% → 100% staged rollout. Watch churn guardrail daily for first 2 weeks.</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="document.getElementById('pmthinking').scrollIntoView({behavior:'smooth'})">&#9654;&nbsp; View PM Thinking</button>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PM THINKING -->
+<section id="pmthinking">
+  <div class="section-label">Why This Is a Product Problem</div>
+  <div class="section-title">Not Engineering. Not Security. Product.</div>
+  <div class="pm-insight">
+    <div class="pm-insight-label">Core insight</div>
+    <div class="pm-insight-text">Fixing this requires balancing enforcement with user experience. Aggressive validation may block legitimate users — travelers, commuters, users on unstable connections, college students away from home. This makes it a <strong>product trade-off decision</strong>, not a purely technical fix. An engineer can close the gap in a day. A PM needs to decide exactly <em>how</em> to close it without creating collateral damage in the segments Netflix is trying to grow.</div>
+  </div>
+  <div class="pm-insight">
+    <div class="pm-insight-label">The deeper behavioral insight — what makes this offer-level thinking</div>
+    <div class="pm-insight-text">The bypass exists because <strong>enforcement increased friction without increasing perceived value.</strong> Netflix told users "you can't share" without convincing them "but here's what you get for paying." The technical gap is solvable. The underlying conversion problem — why users reach for workarounds instead of wallets — requires a product answer, not just an engineering one. Closing the bypass without addressing that dynamic will send users to cancel, not convert.</div>
+  </div>
+  <div class="pm-trade">
+    <div class="pm-trade-side">
+      <div class="pts-label">The naive fix</div>
+      <div class="pts-title">Aggressive re-validation on every reconnect</div>
+      <div class="pts-body">Technically closes the gap. Will generate App Store reviews, false positives for travelers, support ticket spikes, and churn in price-sensitive markets. A PM who doesn't think through these trade-offs will ship a fix that causes more damage than the original gap.</div>
+    </div>
+    <div class="pm-trade-side">
+      <div class="pts-label">The right fix</div>
+      <div class="pts-title">Surgical debounced reconnect-check</div>
+      <div class="pts-body">Same outcome — closes the bypass — but with 60-second debounce, preserved "Watch Temporarily" for travelers, mobile-first MVP scope, and data team monitoring false-positive rate from day one. The difference between these two is product thinking applied to an engineering decision.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONNECT WITH ME -->
+<section id="connect" style="background:var(--bg);padding:80px 48px;text-align:center;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(229,9,20,0.05) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:relative;z-index:1;max-width:560px;margin:0 auto;">
+    <div class="section-label" style="justify-content:center;margin-bottom:20px;">The Person Behind This</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,60px);line-height:1;color:var(--text);margin-bottom:8px;">HARSHVARDHAN</div>
+    <div style="font-size:13px;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;">APM Candidate &mdash; Product &amp; Growth</div>
+    <p style="font-size:15px;color:var(--text-muted);line-height:1.75;max-width:440px;margin:0 auto 40px;font-weight:300;">I build case studies the way PMs should think — from user behavior to business outcome. If you work in product, invest in product talent, or just found this interesting, let's talk.</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <a href="mailto:harshmarc5@gmail.com" style="display:inline-flex;align-items:center;gap:9px;background:var(--text);color:#000;padding:13px 24px;border-radius:5px;font-size:14px;font-weight:600;text-decoration:none;letter-spacing:0.3px;transition:background 0.2s;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="#000" stroke-width="1.3"/><path d="M1 5l7 5 7-5" stroke="#000" stroke-width="1.3" stroke-linecap="round"/></svg>
+        harshmarc5@gmail.com
+      </a>
+      <a href="https://www.linkedin.com/in/harshvardhan-thakor-668451378" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:9px;background:rgba(10,102,194,0.15);color:#5aabff;border:1px solid rgba(10,102,194,0.35);padding:13px 24px;border-radius:5px;font-size:14px;font-weight:500;text-decoration:none;letter-spacing:0.3px;transition:background 0.2s;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="14" rx="3" stroke="#5aabff" stroke-width="1.3"/><circle cx="4.5" cy="5" r="1" fill="#5aabff"/><line x1="4.5" y1="7" x2="4.5" y2="12" stroke="#5aabff" stroke-width="1.3" stroke-linecap="round"/><path d="M7 7v2.5c0-1.5 5-2 5 1V12" stroke="#5aabff" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Connect on LinkedIn
+      </a>
+    </div>
+    <div style="margin-top:48px;padding-top:32px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--red);line-height:1;">6</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;">Case Sections</div>
+      </div>
+      <div style="width:1px;height:36px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--red);line-height:1;">8</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;">User Signals</div>
+      </div>
+      <div style="width:1px;height:36px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--red);line-height:1;">$75M</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;">Max Exposure Est.</div>
+      </div>
+      <div style="width:1px;height:36px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--red);line-height:1;">6W</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;">MVP Timeline</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- POST CREDITS -->
+<section id="postcredits">
+  <div class="credits-header">
+    <div class="credits-meta">
+      <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:12px;font-weight:500;">Post Credits — Case Study Metadata</div>
+      A Netflix-format PM case study on session enforcement gaps and household bypass.<br>
+      Prepared as an APM interview case study for FAANG product roles.
+    </div>
+    <div class="credits-logo">NETFLIX</div>
+  </div>
+  <div class="credits-grid">
+    <div class="credit-item">
+      <div class="ci-role">Problem identified by</div>
+      <div class="ci-name highlight">Harshvardhan &mdash; APM Candidate</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">Framing approach</div>
+      <div class="ci-name">User behavior &rarr; Business outcome</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">Primary recommendation</div>
+      <div class="ci-name">Reconnect-event revalidation (S1)</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">North Star metric</div>
+      <div class="ci-name">Extra Member seat conversion rate</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">Competitive benchmark</div>
+      <div class="ci-name">Disney+ continuous session validation</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">MVP timeline</div>
+      <div class="ci-name">4–6 weeks, mobile-first</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">Revenue exposure range</div>
+      <div class="ci-name">$25M–$75M annually (funnel-modelled)</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">Guardrail metric</div>
+      <div class="ci-name">Churn rate — wall-hit users</div>
+    </div>
+    <div class="credit-item">
+      <div class="ci-role">User research source</div>
+      <div class="ci-name">r/netflix — 8 verified Reddit threads</div>
+    </div>
+  </div>
+  <div class="credits-bottom">
+    <div class="cb-note">This case study is for interview preparation purposes. Impact numbers are directional estimates requiring experimental validation before any product decisions.</div>
+    <div class="cb-tag">APM &middot; FAANG &middot; Product Case Study &middot; April 2026</div>
+  </div>
+</section>
+
+<script>
+  // NAV scroll
+  window.addEventListener('scroll', () => { document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60); });
+
+  // Hero counters
+  function animateCounter(el, target, suffix, duration) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = Math.round(start) + suffix;
+      if (start >= target) clearInterval(timer);
+    }, 16);
+  }
+  setTimeout(() => {
+    animateCounter(document.getElementById('stat1'), 300, 'M', 1200);
+    animateCounter(document.getElementById('stat2'), 25, 'M+', 1400);
+    animateCounter(document.getElementById('stat3'), 30, 's', 800);
+  }, 600);
+
+  // Impact counter
+  const impactObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && e.target.dataset.target) {
+        animateCounter(e.target, parseInt(e.target.dataset.target), e.target.dataset.suffix || '', 1200);
+        impactObs.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.5});
+  document.querySelectorAll('.impact-num[data-target]').forEach(el => impactObs.observe(el));
+
+  // Journey fill
+  const jObs = new IntersectionObserver((e) => { if(e[0].isIntersecting) document.getElementById('journeyFill').style.width='75%'; }, {threshold:0.3});
+  jObs.observe(document.getElementById('journeyTrack'));
+
+  const stepData = [
+    { title:'Step 1 — Online blocked state', body:'User opens Netflix with internet on. The app fires a household-status check at session initiation — the <em>only</em> enforcement point in the current system. The device is flagged as not registered to the account household. The wall appears. User intent: "I want to watch Netflix." System response: "You are not in the registered household." Friction is high, perceived value of the Extra Member seat is low. The user begins probing for alternatives.' },
+    { title:'Step 2 — User responds to friction', body:'This is the behavioral insight. Users who face enforcement friction don\'t immediately convert — they problem-solve. The instinct is to find a workaround, not open the payment page. In price-sensitive markets (India, SEA), this behavior is amplified: the Extra Member seat feels disproportionate when the user believes they\'re already paying through the primary account holder. The user closes the app and disables internet.' },
+    { title:'Step 3 — Offline session established (no check)', body:'User reopens Netflix with internet disabled. The app enters offline mode. No network call is possible — so no household check fires. This is intentional system behavior for the downloads feature. But it creates an unintended consequence: the session context established in offline mode has no household-validity binding. Downloads are accessible. The session is alive. Crucially, there is no flag distinguishing this "household-unchecked" session from a validated one.' },
+    { title:'Step 4 — Reconnect: the gap exposed', body:'User enables internet. This is the enforcement gap. The app has no reconnect-event hook that triggers a household re-check. The session established in offline mode simply continues — now with full network access. Streaming becomes available. No wall appears. No UX feedback. The bypass is silent and seamless, which is the worst kind: it gives the user complete confidence that it works, and zero friction to repeat it. <strong>This is the missing enforcement point.</strong>' }
+  ];
+  function setStep(idx) {
+    document.querySelectorAll('.journey-step').forEach((s,i) => s.classList.toggle('active', i===idx));
+    document.getElementById('jdTitle').textContent = stepData[idx].title;
+    document.getElementById('jdBody').innerHTML = stepData[idx].body;
+  }
+
+  // Solution toggle
+  function toggleSol(card) { card.querySelector('.sol-expand').classList.toggle('open'); }
+
+  // Fade-up on scroll
+  const fadeObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        fadeObs.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.1});
+  document.querySelectorAll('.rc-card, .impact-card, .metric-pill, .rec-step, .sol-card, .ur-pattern-card').forEach((el,i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = `opacity 0.5s ease ${i*0.06}s, transform 0.5s ease ${i*0.06}s`;
+    fadeObs.observe(el);
+  });
+</script>
+</body>
+</html>
