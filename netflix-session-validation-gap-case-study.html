@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netflix Case Study — Session Enforcement Gap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E50914;
+    --red-dim: #831010;
+    --red-glow: rgba(229,9,20,0.18);
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #181818;
+    --bg4: #222222;
+    --text: #FFFFFF;
+    --text-muted: #B3B3B3;
+    --text-dim: #6b6b6b;
+    --border: rgba(255,255,255,0.08);
+    --border-red: rgba(229,9,20,0.35);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.6; overflow-x: hidden; }
+  ::selection { background: var(--red); color: #fff; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--red-dim); border-radius: 2px; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, transparent 100%); transition: background 0.3s; }
+  nav.scrolled { background: rgba(0,0,0,0.97); }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 3px; color: var(--red); display: flex; align-items: center; gap: 10px; }
+  .nav-logo span { color: var(--text-muted); font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 300; letter-spacing: 1px; }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { color: var(--text-muted); font-size: 13px; text-decoration: none; letter-spacing: 0.5px; transition: color 0.2s; cursor: pointer; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  #hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding: 0 48px; }
+  .hero-bg { position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(229,9,20,0.07) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 20% 80%, rgba(229,9,20,0.04) 0%, transparent 60%); }
+  .hero-grid { position: absolute; inset: 0; z-index: 0; background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%); }
+  .hero-content { position: relative; z-index: 1; max-width: 740px; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 24px; }
+  .hero-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--red); }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 8vw, 96px); line-height: 0.95; letter-spacing: 1px; color: var(--text); margin-bottom: 24px; }
+  h1 em { color: var(--red); font-style: normal; }
+  .hero-sub { font-size: 17px; color: var(--text-muted); max-width: 520px; line-height: 1.65; margin-bottom: 40px; font-weight: 300; }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--text); color: #000; padding: 13px 28px; border-radius: 4px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.15s; border: none; letter-spacing: 0.3px; }
+  .btn-primary:hover { background: rgba(255,255,255,0.85); transform: scale(0.98); }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12); color: var(--text); padding: 13px 28px; border-radius: 4px; font-size: 15px; font-weight: 500; cursor: pointer; text-decoration: none; transition: background 0.2s; border: none; letter-spacing: 0.3px; backdrop-filter: blur(8px); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+  .hero-stats { position: absolute; right: 48px; bottom: 80px; z-index: 1; display: flex; flex-direction: column; gap: 24px; }
+  .hstat { text-align: right; }
+  .hstat-num { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--red); line-height: 1; }
+  .hstat-label { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .hero-scroll { position: absolute; bottom: 32px; left: 48px; z-index: 1; display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+  .scroll-line { width: 40px; height: 1px; background: var(--text-dim); }
+
+  /* COMMON */
+  section { padding: 80px 48px; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--red-dim); }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 4vw, 52px); color: var(--text); margin-bottom: 40px; line-height: 1; }
+  .divider { height: 1px; background: var(--border); margin: 0 48px; }
+
+  /* ── CONTINUE WATCHING — TICKER CAROUSEL ── */
+  #continue { background: var(--bg); padding: 72px 0 80px; }
+  .cw-header { padding: 0 48px; margin-bottom: 28px; display: flex; align-items: baseline; justify-content: space-between; }
+  .cw-row-title { font-size: 20px; font-weight: 500; letter-spacing: -0.2px; }
+  .cw-count { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; font-family: 'DM Mono', monospace; }
+
+  /* Ticker wrapper — overflow hidden, fade edges */
+  .cw-ticker-outer {
+    position: relative; overflow: hidden;
+    padding: 16px 0 20px;
+  }
+  .cw-ticker-outer::before,
+  .cw-ticker-outer::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 4; pointer-events: none;
+  }
+  .cw-ticker-outer::before { left: 0; background: linear-gradient(to right, var(--bg) 0%, transparent 100%); }
+  .cw-ticker-outer::after  { right: 0; background: linear-gradient(to left,  var(--bg) 0%, transparent 100%); }
+
+  /* The infinite ticker track */
+  .cw-ticker-track {
+    display: flex; gap: 20px;
+    width: max-content;
+    animation: cwScroll 32s linear infinite;
+    will-change: transform;
+  }
+  .cw-ticker-track:hover { animation-play-state: paused; }
+  @keyframes cwScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Individual card — consistent 220×280px */
+  .cw-card {
+    flex: 0 0 220px; height: 280px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex; flex-direction: column;
+    padding: 0;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94),
+                border-color 0.3s ease,
+                box-shadow 0.3s ease;
+  }
+  .cw-card:hover {
+    transform: scale(1.04) translateY(-4px);
+    border-color: rgba(229,9,20,0.5);
+    box-shadow: 0 8px 32px rgba(229,9,20,0.12), 0 2px 8px rgba(0,0,0,0.6);
+    z-index: 10;
+  }
+
+  /* Top visual zone — icon area */
+  .cw-card-visual {
+    height: 148px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    border-radius: 12px 12px 0 0;
+  }
+  .cw-card-visual::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--bg2));
+  }
+
+  /* Progress bar — thin, at bottom of visual zone */
+  .cw-progress {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: rgba(255,255,255,0.06);
+  }
+  .cw-progress-fill { height: 100%; background: var(--red); border-radius: 1px; }
+
+  /* Bottom text zone */
+  .cw-card-body {
+    flex: 1; padding: 14px 16px 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-top: 1px solid var(--border);
+  }
+  .cw-card-label {
+    font-size: 14px; font-weight: 500; color: var(--text);
+    letter-spacing: -0.1px; line-height: 1.3; margin-bottom: 5px;
+  }
+  .cw-card-sublabel {
+    font-size: 11px; color: var(--text-dim);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.3px;
+  }
+  .cw-card-footer {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 10px;
+  }
+  .cw-card-tag {
+    font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--red); border: 1px solid rgba(229,9,20,0.3);
+    padding: 3px 7px; border-radius: 3px;
+  }
+  .cw-card-arrow {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-muted);
+    transition: background 0.2s, color 0.2s;
+  }
+  .cw-card:hover .cw-card-arrow { background: var(--red); color: #fff; }
+
+  /* JOURNEY */
+  #journey { background: var(--bg2); }
+  .journey-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; margin-top: 16px; }
+  .journey-connector { position: absolute; top: 36px; left: 12.5%; right: 12.5%; height: 2px; background: var(--border); z-index: 0; }
+  .journey-connector-fill { position: absolute; top: 36px; left: 12.5%; height: 2px; background: var(--red); z-index: 1; width: 0; transition: width 1.5s ease; }
+  .journey-step { display: flex; flex-direction: column; align-items: center; padding: 0 16px; position: relative; z-index: 2; cursor: pointer; }
+  .journey-dot { width: 72px; height: 72px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; transition: border-color 0.3s, background 0.3s, transform 0.2s; }
+  .journey-step:hover .journey-dot, .journey-step.active .journey-dot { border-color: var(--red); background: var(--bg4); transform: scale(1.1); }
+  .journey-step.fail .journey-dot { border-color: var(--red); background: rgba(229,9,20,0.12); }
+  .journey-step-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--red); margin-bottom: 6px; letter-spacing: 2px; }
+  .journey-step-title { font-size: 13px; font-weight: 500; text-align: center; margin-bottom: 4px; }
+  .journey-step-sub { font-size: 11px; color: var(--text-muted); text-align: center; line-height: 1.4; }
+  .journey-fail-badge { display: inline-block; margin-top: 8px; background: rgba(229,9,20,0.15); color: var(--red); font-size: 9px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; border: 1px solid var(--border-red); }
+  .journey-detail { margin-top: 40px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; min-height: 120px; }
+  .journey-detail-title { font-size: 14px; font-weight: 500; color: var(--red); margin-bottom: 10px; }
+  .journey-detail-body { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+  /* ROOT CAUSE */
+  #rootcause { background: var(--bg); }
+  .rc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .rc-card { background: var(--bg2); padding: 32px 28px; transition: background 0.25s; position: relative; overflow: hidden; }
+  .rc-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: transparent; transition: background 0.25s; }
+  .rc-card:hover { background: var(--bg3); }
+  .rc-card:hover::before { background: var(--red); }
+  .rc-icon-wrap { width: 52px; height: 52px; border-radius: 12px; background: rgba(229,9,20,0.1); border: 1px solid var(--border-red); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+  .rc-card-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 8px; font-weight: 500; }
+  .rc-card-title { font-size: 18px; font-weight: 500; margin-bottom: 12px; }
+  .rc-card-body { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+  .rc-insight { margin-top: 14px; padding: 12px 14px; background: rgba(229,9,20,0.07); border-left: 2px solid var(--red); font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+  /* IMPACT */
+  #impact { background: var(--bg2); }
+  .impact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px; }
+  .impact-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 28px 24px; text-align: center; position: relative; overflow: hidden; }
+  .impact-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--red); transform: scaleX(0); transition: transform 0.4s; }
+  .impact-card:hover::after { transform: scaleX(1); }
+  .impact-num { font-family: 'Bebas Neue', sans-serif; font-size: 52px; color: var(--red); line-height: 1; margin-bottom: 6px; }
+  .impact-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; }
+  .impact-caveat { font-size: 11px; color: var(--text-dim); margin-top: 6px; font-style: italic; }
+
+  /* REVENUE FUNNEL */
+  .funnel-box { background: var(--bg3); border: 1px solid var(--border-red); border-radius: 6px; padding: 28px 32px; margin-bottom: 24px; }
+  .funnel-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 20px; font-weight: 500; }
+  .funnel-steps { display: flex; align-items: stretch; gap: 0; }
+  .funnel-step { flex: 1; padding: 16px 14px; background: var(--bg4); position: relative; text-align: center; }
+  .funnel-step:not(:last-child)::after { content: '▶'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--red); font-size: 12px; z-index: 2; }
+  .funnel-step:first-child { border-radius: 4px 0 0 4px; }
+  .funnel-step:last-child { border-radius: 0 4px 4px 0; background: rgba(229,9,20,0.12); border: 1px solid var(--border-red); }
+  .fs-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--text); line-height: 1; margin-bottom: 4px; }
+  .fs-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.5px; line-height: 1.4; }
+  .fs-rate { font-size: 10px; color: var(--red); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .funnel-note { font-size: 12px; color: var(--text-dim); margin-top: 14px; line-height: 1.6; font-style: italic; }
+  .range-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .range-side { background: var(--bg4); border-radius: 4px; padding: 14px 16px; }
+  .rs-label { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .rs-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--red); line-height: 1; }
+  .rs-assumption { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── USER RESEARCH SECTION — UNIFIED SINGLE TRACK ── */
+  #uservoice { background: var(--bg2); padding: 72px 48px 80px; }
+  .ur-header { margin-bottom: 36px; }
+  .ur-badge-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .ur-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 11px; color: var(--text-dim); }
+  .ur-badge-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .ur-badge-dot.reddit { background: #FF4500; }
+  .ur-badge-dot.anon   { background: #4ade80; }
+
+  /* Single scroll outer */
+  .ur-track-outer {
+    position: relative; overflow: hidden;
+    margin: 0 -48px; padding: 6px 0 12px;
+  }
+  .ur-track-outer::before,
+  .ur-track-outer::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 100px; z-index: 4; pointer-events: none;
+  }
+  .ur-track-outer::before { left: 0; background: linear-gradient(to right, var(--bg2), transparent); }
+  .ur-track-outer::after  { right: 0; background: linear-gradient(to left,  var(--bg2), transparent); }
+
+  /* Single infinite ticker track */
+  .ur-track {
+    display: flex; gap: 16px; width: max-content;
+    padding: 12px 48px;
+    animation: urTicker 48s linear infinite;
+  }
+  .ur-track:hover { animation-play-state: paused; }
+  @keyframes urTicker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* Quote card — consistent, clean */
+  .ur-card {
+    flex: 0 0 296px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 20px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: default;
+  }
+  .ur-card:hover {
+    border-color: rgba(229,9,20,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+
+  /* Category pill — top of card */
+  .ur-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    width: fit-content;
+    font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 4px;
+  }
+  .ur-pill-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .pill-adapt     { background: rgba(251,191,36,0.08);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+  .pill-adapt .ur-pill-dot     { background: #fbbf24; }
+  .pill-falsepos  { background: rgba(139,92,246,0.08); color: #a78bfa; border: 1px solid rgba(139,92,246,0.2); }
+  .pill-falsepos .ur-pill-dot  { background: #a78bfa; }
+  .pill-churnrisk { background: rgba(229,9,20,0.08);   color: #fca5a5; border: 1px solid rgba(229,9,20,0.2); }
+  .pill-churnrisk .ur-pill-dot { background: #fca5a5; }
+
+  /* Quote text */
+  .ur-quote {
+    font-size: 13px; color: var(--text-muted);
+    line-height: 1.72; font-style: italic; flex: 1;
+    border-left: 2px solid rgba(255,255,255,0.07);
+    padding-left: 12px; margin: 0;
+  }
+  .ur-quote em { color: var(--text); font-style: normal; font-weight: 400; }
+
+  /* Context line */
+  .ur-context {
+    font-size: 10px; color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.2px; padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Insight strip — single, compact, below the track */
+  .ur-insight-strip {
+    margin-top: 24px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .ur-insight-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-top: 2px solid transparent;
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-top-color 0.25s;
+  }
+  .ur-insight-block:hover { border-top-color: var(--red); }
+  .ur-ib-label {
+    font-size: 9px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--red); margin-bottom: 7px;
+  }
+  .ur-ib-text {
+    font-size: 12px; color: var(--text-muted); line-height: 1.65;
+  }
+  .ur-ib-text strong { color: var(--text); font-weight: 500; }
+
+  /* Ethical disclaimer */
+  .ur-disclaimer {
+    margin-top: 20px; padding: 12px 16px;
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+    border-radius: 8px; display: flex; align-items: flex-start; gap: 10px;
+  }
+  .ur-disclaimer-icon { flex-shrink: 0; margin-top: 1px; }
+  .ur-disclaimer-text { font-size: 11px; color: var(--text-dim); line-height: 1.6; }
+  .ur-disclaimer-text strong { color: var(--text-muted); font-weight: 500; }
+
+  /* SOLUTIONS */
+  #solutions { background: var(--bg2); }
+  .sol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sol-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; cursor: pointer; transition: border-color 0.25s, transform 0.2s; position: relative; }
+  .sol-card:hover { border-color: var(--red); transform: translateY(-4px); }
+  .sol-card.featured { border-color: var(--red); }
+  .sol-card-top { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; position: relative; }
+  .sol-badge { position: absolute; top: 12px; right: 12px; background: var(--red); color: #fff; font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; padding: 4px 8px; border-radius: 2px; }
+  .sol-card-body { padding: 20px 18px; }
+  .sol-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--red); letter-spacing: 2px; margin-bottom: 6px; }
+  .sol-title { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .sol-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; }
+  .sol-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sol-tag { font-size: 10px; padding: 3px 8px; border-radius: 2px; font-weight: 500; }
+  .tag-green { background: rgba(34,197,94,0.12); color: #4ade80; }
+  .tag-red { background: rgba(229,9,20,0.12); color: #f87171; }
+  .tag-gray { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+  .sol-expand { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.25,0.46,0.45,0.94); background: rgba(229,9,20,0.04); border-top: 1px solid var(--border); }
+  .sol-expand.open { max-height: 300px; }
+  .sol-expand-inner { padding: 16px 18px; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+
+  /* METRICS */
+  #metrics { background: var(--bg); }
+  .metrics-main { background: var(--bg2); border: 1px solid var(--border-red); border-radius: 6px; padding: 28px 32px; margin-bottom: 20px; }
+  .nsm-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 6px; font-weight: 500; }
+  .nsm-value { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--text); margin-bottom: 8px; }
+  .nsm-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .metric-pill { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 16px 14px; }
+  .mp-type { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .mp-metric { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .mp-detail { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .ab-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; }
+  .ab-title { font-size: 14px; font-weight: 500; margin-bottom: 16px; }
+  .ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ab-side { background: var(--bg3); border-radius: 4px; padding: 14px 16px; }
+  .ab-side-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; font-weight: 500; }
+  .ab-side-val { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+  /* RECOMMENDATION */
+  #recommendation { background: var(--bg2); text-align: center; padding: 100px 48px; position: relative; overflow: hidden; }
+  #recommendation::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(229,9,20,0.06) 0%, transparent 70%); }
+  .rec-content { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
+  .rec-quote { font-size: clamp(22px, 3.5vw, 36px); font-weight: 300; line-height: 1.35; color: var(--text); margin-bottom: 32px; }
+  .rec-quote em { color: var(--red); font-style: normal; }
+  .rec-attribution { font-size: 13px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 48px; }
+  .rec-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; margin-bottom: 48px; }
+  .rec-step { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 20px 18px; }
+  .rs-week { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--red); letter-spacing: 2px; margin-bottom: 8px; }
+  .rs-title { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+  .rs-body { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+  /* PM THINKING */
+  #pmthinking { background: var(--bg3); }
+  .pm-insight { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 32px 36px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .pm-insight::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--red); }
+  .pm-insight-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 10px; font-weight: 500; }
+  .pm-insight-text { font-size: 16px; color: var(--text); line-height: 1.65; font-weight: 300; }
+  .pm-insight-text strong { font-weight: 500; }
+  .pm-trade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .pm-trade-side { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+  .pts-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+  .pts-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+  .pts-body { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+  /* POST CREDITS */
+  #postcredits { background: #000; padding: 80px 48px 60px; border-top: 1px solid var(--border); }
+  .credits-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
+  .credits-meta { font-size: 12px; color: var(--text-dim); line-height: 1.8; }
+  .credits-logo { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: rgba(255,255,255,0.06); letter-spacing: 4px; }
+  .credits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 48px; }
+  .credit-item { }
+  .ci-role { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .ci-name { font-size: 14px; color: var(--text-muted); }
+  .ci-name.highlight { color: var(--text); font-weight: 500; }
+  .credits-bottom { border-top: 1px solid var(--border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+  .cb-note { font-size: 12px; color: var(--text-dim); max-width: 500px; line-height: 1.6; }
+  .cb-tag { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--red); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { opacity: 0; animation: fadeUp 0.7s ease forwards; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.25s; }
+  .delay-3 { animation-delay: 0.4s; }
+  .delay-4 { animation-delay: 0.55s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    section { padding: 60px 24px; }
+    .divider { margin: 0 24px; }
+    h1 { font-size: 52px; }
+    .hero-stats { display: none; }
+    .cw-header { padding: 0 24px; }
+    .ur-insight-strip { grid-template-columns: 1fr; }
+    .journey-track { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .journey-connector, .journey-connector-fill { display: none; }
+    .rc-grid { grid-template-columns: 1fr; }
+    .impact-grid { grid-template-columns: 1fr 1fr; }
+    .funnel-steps { flex-direction: column; }
+    .funnel-step:not(:last-child)::after { content: '▼'; right: 50%; top: auto; bottom: -14px; transform: translateX(50%); }
+    .range-box { grid-template-columns: 1fr; }
+    .sol-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .ab-grid { grid-template-columns: 1fr; }
+    .rec-steps { grid-template-columns: 1fr; }
+    .pm-trade { grid-template-columns: 1fr; }
+    .credits-grid { grid-template-columns: 1fr 1fr; }
+    #hero { padding: 100px 24px 60px; }
+    #recommendation { padding: 80px 24px; }
+    #postcredits { padding: 60px 24px 40px; }
+    .credits-header { flex-direction: column; gap: 16px; align-items: flex-start; }
+    #uservoice { padding: 60px 24px; }
+    .ur-track-outer { margin: 0 -24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">N <span>Case Study</span></div>
+  <div class="nav-links">
+    <a onclick="document.getElementById('continue').scrollIntoView({behavior:'smooth'})">Sections</a>
+    <a onclick="document.getElementById('journey').scrollIntoView({behavior:'smooth'})">Journey</a>
+    <a onclick="document.getElementById('uservoice').scrollIntoView({behavior:'smooth'})">Evidence</a>
+    <a onclick="document.getElementById('solutions').scrollIntoView({behavior:'smooth'})">Solutions</a>
+    <a onclick="document.getElementById('recommendation').scrollIntoView({behavior:'smooth'})">Verdict</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow fade-up">Product Case Study &mdash; Netflix Household Enforcement</div>
+    <h1 class="fade-up delay-1">The <em>Session</em> Gap</h1>
+    <p class="hero-sub fade-up delay-2">When users are blocked, they don't give up. They adapt. Inside Netflix's household enforcement system is an unguarded door — and it reveals something important about what happens when friction outpaces perceived value.</p>
+    <div class="hero-btns fade-up delay-3">
+      <button class="btn-primary" onclick="document.getElementById('continue').scrollIntoView({behavior:'smooth'})">&#9654; Start Case Study</button>
+      <button class="btn-secondary" onclick="document.getElementById('uservoice').scrollIntoView({behavior:'smooth'})">&#9432; See Real Evidence</button>
+    </div>
+  </div>
+  <div class="hero-stats fade-up delay-4">
+    <div class="hstat"><div class="hstat-num" id="stat1">0M</div><div class="hstat-label">Global members</div></div>
+    <div class="hstat"><div class="hstat-num" id="stat2">$0M</div><div class="hstat-label">Revenue exposure (realistic)</div></div>
+    <div class="hstat"><div class="hstat-num" id="stat3">0s</div><div class="hstat-label">To bypass restriction</div></div>
+  </div>
+  <div class="hero-scroll fade-up delay-4"><div class="scroll-line"></div><span>Scroll to explore</span></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTINUE WATCHING -->
+<section id="continue">
+  <div class="cw-header">
+    <div>
+      <div class="section-label">Case Sections</div>
+      <div class="cw-row-title">Continue Watching this Case Study</div>
+    </div>
+    <div class="cw-count">6 SECTIONS</div>
+  </div>
+
+  <div class="cw-ticker-outer">
+    <div class="cw-ticker-track" id="cwTrack">
+
+      <!-- Card 1: User Journey -->
+      <div class="cw-card" onclick="document.getElementById('journey').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#130a0a 0%,#1e0d0d 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="10" cy="28" r="6" stroke="#E50914" stroke-width="1.5"/>
+            <circle cx="46" cy="28" r="6" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/>
+            <path d="M16 28 L22 28" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M25 22 L31 34" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2"/>
+            <path d="M34 28 L40 28" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="28" cy="28" r="4" fill="#ff6b35" opacity="0.25"/>
+            <circle cx="28" cy="28" r="2" fill="#ff6b35" opacity="0.7"/>
+          </svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="cw-card-body">
+          <div>
+            <div class="cw-card-label">User Journey</div>
+            <div class="cw-card-sublabel">4 states · 1 gap</div>
+          </div>
+          <div class="cw-card-footer">
+            <span class="cw-card-tag">WATCHED</span>
+            <span class="cw-card-arrow">&#8594;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Root Cause -->
+      <div class="cw-card" onclick="document.getElementById('rootcause').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#0a0a16 0%,#10101e 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <rect x="14" y="26" width="28" height="18" rx="3" stroke="#E50914" stroke-width="1.5"/>
+            <path d="M20 26V20a8 8 0 0116 0v6" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="28" cy="35" r="3" fill="#E50914" opacity="0.4"/>
+            <line x1="28" y1="35" x2="28" y2="39" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M20 26 L24 29" stroke="#ff6b35" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 1.5"/>
+          </svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="cw-card-body">
+          <div>
+            <div class="cw-card-label">Root Cause</div>
+            <div class="cw-card-sublabel">3 failure points</div>
+          </div>
+          <div class="cw-card-footer">
+            <span class="cw-card-tag">WATCHED</span>
+            <span class="cw-card-arrow">&#8594;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Business Impact -->
+      <div class="cw-card" onclick="document.getElementById('impact').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#0f0a06 0%,#1a1008 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <path d="M12 12h32L32 26v14l-8-4V26L12 12z" stroke="#E50914" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M36 36 Q42 40 42 46" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2"/>
+            <circle cx="43" cy="47" r="2.5" fill="#E50914" opacity="0.6"/>
+          </svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:70%"></div></div>
+        </div>
+        <div class="cw-card-body">
+          <div>
+            <div class="cw-card-label">Business Impact</div>
+            <div class="cw-card-sublabel">$25M–$75M range</div>
+          </div>
+          <div class="cw-card-footer">
+            <span class="cw-card-tag">70%</span>
+            <span class="cw-card-arrow">&#8594;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Reddit Evidence -->
+      <div class="cw-card" onclick="document.getElementById('uservoice').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#110a06 0%,#1c1008 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="28" r="18" stroke="#FF4500" stroke-width="1.5" opacity="0.5"/>
+            <path d="M28 38V20" stroke="#FF4500" stroke-width="2" stroke-linecap="round"/>
+            <path d="M20 29l8-10 8 10" stroke="#FF4500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="38" cy="18" r="3" fill="#FF4500" opacity="0.5"/>
+            <path d="M16 44 L22 41 L28 44 L34 41 L40 44" stroke="#FF4500" stroke-width="1" stroke-linecap="round" opacity="0.35"/>
+          </svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:50%"></div></div>
+        </div>
+        <div class="cw-card-body">
+          <div>
+            <div class="cw-card-label">Reddit Evidence</div>
+            <div class="cw-card-sublabel">Real user voices</div>
+          </div>
+          <div class="cw-card-footer">
+            <span class="cw-card-tag">50%</span>
+            <span class="cw-card-arrow">&#8594;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Solutions -->
+      <div class="cw-card" onclick="document.getElementById('solutions').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#080f08 0%,#0d180d 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <circle cx="28" cy="44" r="4.5" stroke="#E50914" stroke-width="1.5"/>
+            <circle cx="12" cy="14" r="4.5" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/>
+            <circle cx="28" cy="14" r="4.5" stroke="#ffa500" stroke-width="1.5" opacity="0.8"/>
+            <circle cx="44" cy="14" r="4.5" stroke="#6b7280" stroke-width="1.5" opacity="0.6"/>
+            <path d="M28 39.5 L28 18.5" stroke="#E50914" stroke-width="1.5"/>
+            <path d="M28 39.5 L12 18.5" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/>
+            <path d="M28 39.5 L44 18.5" stroke="#6b7280" stroke-width="1.5" opacity="0.6"/>
+          </svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:35%"></div></div>
+        </div>
+        <div class="cw-card-body">
+          <div>
+            <div class="cw-card-label">Solutions</div>
+            <div class="cw-card-sublabel">3 options ranked</div>
+          </div>
+          <div class="cw-card-footer">
+            <span class="cw-card-tag">35%</span>
+            <span class="cw-card-arrow">&#8594;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6: PM Thinking -->
+      <div class="cw-card" onclick="document.getElementById('pmthinking').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#0d080e 0%,#160d18 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+            <line x1="28" y1="10" x2="28" y2="46" stroke="#E50914" stroke-width="1.5"/>
+            <circle cx="28" cy="10" r="3" fill="#E50914"/>
+            <line x1="14" y1="18" x2="42" y2="18" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M11 28 Q16 23 21 28 Q16 33 11 28z" fill="#4ade80" opacity="0.65"/>
+            <path d="M35 24 Q40 19 45 24 Q40 29 35 24z" fill="#E50914" opacity="0.45"/>
+            <line x1="16" y1="28" x2="16" y2="18" stroke="#4ade80" stroke-width="1" opacity="0.6"/>
+            <line x1="40" y1="24" x2="40" y2="18" stroke="#E50914" stroke-width="1" opacity="0.45"/>
+            <line x1="22" y1="46" x2="34" y2="46" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="cw-card-body">
+          <div>
+            <div class="cw-card-label">PM Thinking</div>
+            <div class="cw-card-sublabel">Product trade-off</div>
+          </div>
+          <div class="cw-card-footer">
+            <span class="cw-card-tag">NEW</span>
+            <span class="cw-card-arrow">&#8594;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DUPLICATE SET for seamless infinite loop -->
+      <div class="cw-card" onclick="document.getElementById('journey').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#130a0a 0%,#1e0d0d 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle cx="10" cy="28" r="6" stroke="#E50914" stroke-width="1.5"/><circle cx="46" cy="28" r="6" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/><path d="M16 28 L22 28" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/><path d="M25 22 L31 34" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2"/><path d="M34 28 L40 28" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/><circle cx="28" cy="28" r="2" fill="#ff6b35" opacity="0.7"/></svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="cw-card-body"><div><div class="cw-card-label">User Journey</div><div class="cw-card-sublabel">4 states · 1 gap</div></div><div class="cw-card-footer"><span class="cw-card-tag">WATCHED</span><span class="cw-card-arrow">&#8594;</span></div></div>
+      </div>
+      <div class="cw-card" onclick="document.getElementById('rootcause').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#0a0a16 0%,#10101e 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><rect x="14" y="26" width="28" height="18" rx="3" stroke="#E50914" stroke-width="1.5"/><path d="M20 26V20a8 8 0 0116 0v6" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/><circle cx="28" cy="35" r="3" fill="#E50914" opacity="0.4"/><line x1="28" y1="35" x2="28" y2="39" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="cw-card-body"><div><div class="cw-card-label">Root Cause</div><div class="cw-card-sublabel">3 failure points</div></div><div class="cw-card-footer"><span class="cw-card-tag">WATCHED</span><span class="cw-card-arrow">&#8594;</span></div></div>
+      </div>
+      <div class="cw-card" onclick="document.getElementById('impact').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#0f0a06 0%,#1a1008 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><path d="M12 12h32L32 26v14l-8-4V26L12 12z" stroke="#E50914" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 36 Q42 40 42 46" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2"/><circle cx="43" cy="47" r="2.5" fill="#E50914" opacity="0.6"/></svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:70%"></div></div>
+        </div>
+        <div class="cw-card-body"><div><div class="cw-card-label">Business Impact</div><div class="cw-card-sublabel">$25M–$75M range</div></div><div class="cw-card-footer"><span class="cw-card-tag">70%</span><span class="cw-card-arrow">&#8594;</span></div></div>
+      </div>
+      <div class="cw-card" onclick="document.getElementById('uservoice').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#110a06 0%,#1c1008 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="18" stroke="#FF4500" stroke-width="1.5" opacity="0.5"/><path d="M28 38V20" stroke="#FF4500" stroke-width="2" stroke-linecap="round"/><path d="M20 29l8-10 8 10" stroke="#FF4500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:50%"></div></div>
+        </div>
+        <div class="cw-card-body"><div><div class="cw-card-label">Reddit Evidence</div><div class="cw-card-sublabel">Real user voices</div></div><div class="cw-card-footer"><span class="cw-card-tag">50%</span><span class="cw-card-arrow">&#8594;</span></div></div>
+      </div>
+      <div class="cw-card" onclick="document.getElementById('solutions').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#080f08 0%,#0d180d 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="44" r="4.5" stroke="#E50914" stroke-width="1.5"/><circle cx="12" cy="14" r="4.5" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/><circle cx="28" cy="14" r="4.5" stroke="#ffa500" stroke-width="1.5" opacity="0.8"/><circle cx="44" cy="14" r="4.5" stroke="#6b7280" stroke-width="1.5" opacity="0.6"/><path d="M28 39.5 L28 18.5" stroke="#E50914" stroke-width="1.5"/><path d="M28 39.5 L12 18.5" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/><path d="M28 39.5 L44 18.5" stroke="#6b7280" stroke-width="1.5" opacity="0.6"/></svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:35%"></div></div>
+        </div>
+        <div class="cw-card-body"><div><div class="cw-card-label">Solutions</div><div class="cw-card-sublabel">3 options ranked</div></div><div class="cw-card-footer"><span class="cw-card-tag">35%</span><span class="cw-card-arrow">&#8594;</span></div></div>
+      </div>
+      <div class="cw-card" onclick="document.getElementById('pmthinking').scrollIntoView({behavior:'smooth'})">
+        <div class="cw-card-visual" style="background:linear-gradient(135deg,#0d080e 0%,#160d18 100%);">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><line x1="28" y1="10" x2="28" y2="46" stroke="#E50914" stroke-width="1.5"/><circle cx="28" cy="10" r="3" fill="#E50914"/><line x1="14" y1="18" x2="42" y2="18" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/><path d="M11 28 Q16 23 21 28 Q16 33 11 28z" fill="#4ade80" opacity="0.65"/><path d="M35 24 Q40 19 45 24 Q40 29 35 24z" fill="#E50914" opacity="0.45"/></svg>
+          <div class="cw-progress"><div class="cw-progress-fill" style="width:0%"></div></div>
+        </div>
+        <div class="cw-card-body"><div><div class="cw-card-label">PM Thinking</div><div class="cw-card-sublabel">Product trade-off</div></div><div class="cw-card-footer"><span class="cw-card-tag">NEW</span><span class="cw-card-arrow">&#8594;</span></div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- USER JOURNEY -->
+<section id="journey">
+  <div class="section-label">User Behavior</div>
+  <div class="section-title">The Workaround in 4 Steps</div>
+  <div style="font-size:14px;color:var(--text-muted);max-width:600px;margin-bottom:40px;line-height:1.7;">Users blocked by household restrictions don't accept that as a final answer. They probe. What they find is that two separately-designed features — offline mode and household enforcement — were never reconciled at their intersection.</div>
+  <div class="journey-track" id="journeyTrack">
+    <div class="journey-connector"></div>
+    <div class="journey-connector-fill" id="journeyFill"></div>
+    <div class="journey-step active" onclick="setStep(0)">
+      <div class="journey-step-num">STEP 01</div>
+      <div class="journey-dot"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="#E50914" stroke-width="1.5"/><line x1="10" y1="14" x2="18" y2="14" stroke="#E50914" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="10" x2="14" y2="18" stroke="#E50914" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="14" r="3" fill="#E50914" opacity="0.3"/></svg></div>
+      <div class="journey-step-title">Open with internet ON</div>
+      <div class="journey-step-sub">Household check fires immediately</div>
+      <div class="journey-fail-badge">BLOCKED</div>
+    </div>
+    <div class="journey-step" onclick="setStep(1)">
+      <div class="journey-step-num">STEP 02</div>
+      <div class="journey-dot"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="8" width="18" height="14" rx="2" stroke="#aaa" stroke-width="1.5"/><path d="M9 8V6a5 5 0 0110 0v2" stroke="#aaa" stroke-width="1.5"/><line x1="9" y1="22" x2="9" y2="25" stroke="#aaa" stroke-width="1.5"/><line x1="19" y1="22" x2="19" y2="25" stroke="#aaa" stroke-width="1.5"/><line x1="6" y1="25" x2="22" y2="25" stroke="#aaa" stroke-width="1.5"/></svg></div>
+      <div class="journey-step-title">Close app, disable internet</div>
+      <div class="journey-step-sub">User reacts to friction — seeks workaround</div>
+    </div>
+    <div class="journey-step" onclick="setStep(2)">
+      <div class="journey-step-num">STEP 03</div>
+      <div class="journey-dot"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="6" y="4" width="16" height="22" rx="3" stroke="#aaa" stroke-width="1.5"/><circle cx="14" cy="21" r="1.5" fill="#aaa"/><line x1="10" y1="9" x2="18" y2="9" stroke="#aaa" stroke-width="1" opacity="0.5"/><line x1="10" y1="13" x2="16" y2="13" stroke="#aaa" stroke-width="1" opacity="0.5"/><path d="M10 17 L12 15 L14 17" stroke="#ffa500" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+      <div class="journey-step-title">Reopen in offline mode</div>
+      <div class="journey-step-sub">No network call — no household check fires</div>
+    </div>
+    <div class="journey-step fail" onclick="setStep(3)">
+      <div class="journey-step-num">STEP 04</div>
+      <div class="journey-dot"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14 Q14 4 23 14" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/><path d="M8 14 Q14 8 20 14" stroke="#E50914" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/><path d="M11 14 Q14 11 17 14" stroke="#E50914" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/><circle cx="14" cy="19" r="2" fill="#E50914"/></svg></div>
+      <div class="journey-step-title">Enable internet again</div>
+      <div class="journey-step-sub">No reconnect hook — full streaming unlocked</div>
+      <div class="journey-fail-badge">GAP EXPOSED</div>
+    </div>
+  </div>
+  <div class="journey-detail" id="journeyDetail">
+    <div class="journey-detail-title" id="jdTitle">Step 1 — Online blocked state</div>
+    <div class="journey-detail-body" id="jdBody">User opens Netflix with internet on. The app fires a household-status check at session initiation — the <em>only</em> enforcement point in the current system. The device is flagged as not registered to the account's household. The wall appears. User intent: "I want to watch Netflix." System response: "You are not in the registered household." Friction is high, perceived value of the Extra Member seat is low. The user begins probing for alternatives.</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ROOT CAUSE -->
+<section id="rootcause">
+  <div class="section-label">Behind the Scenes</div>
+  <div class="section-title">Why This Happened</div>
+  <div class="rc-grid">
+    <div class="rc-card">
+      <div class="rc-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="12" width="20" height="12" rx="2" stroke="#E50914" stroke-width="1.5"/>
+          <path d="M8 12V9a6 6 0 0112 0v3" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14" cy="18" r="2" fill="#E50914"/>
+          <path d="M14 18v3" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M10 12 L13 14" stroke="#ff6b35" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="1.5 1.5"/>
+        </svg>
+      </div>
+      <div class="rc-card-label">System design flaw</div>
+      <div class="rc-card-title">Enforcement is point-in-time, not continuous</div>
+      <div class="rc-card-body">Session tokens are issued at authentication — a separate event from the household check. A token issued during an offline session carries identical permission scope to one issued after a successful household check. There is no token-level flag for "household-validated" vs "household-unchecked."</div>
+      <div class="rc-insight">The assumption: if you have a valid token, you passed the household check. Offline sessions break this assumption silently.</div>
+    </div>
+    <div class="rc-card">
+      <div class="rc-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="6" width="16" height="22" rx="2" stroke="#E50914" stroke-width="1.5"/>
+          <circle cx="12" cy="28" r="0" />
+          <line x1="7" y1="11" x2="17" y2="11" stroke="#E50914" stroke-width="1" opacity="0.5"/>
+          <line x1="7" y1="15" x2="14" y2="15" stroke="#E50914" stroke-width="1" opacity="0.5"/>
+          <circle cx="22" cy="10" r="5" stroke="#ff6b35" stroke-width="1.5"/>
+          <line x1="20" y1="10" x2="24" y2="10" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M20 8 L24 12 M24 8 L20 12" stroke="#E50914" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="rc-card-label">UX flaw</div>
+      <div class="rc-card-title">No feedback at the critical transition</div>
+      <div class="rc-card-body">When internet reconnects, the app shows nothing. No loading indicator, no silent re-check, no "verifying account" state. The absence of friction is the tell — the app is doing nothing at reconnect. Disney+ shows a brief validation state. Netflix shows nothing — and nothing is exactly what bypasses enforcement.</div>
+      <div class="rc-insight">Silence at the reconnect moment is what makes this bypass seamless and repeatable.</div>
+    </div>
+    <div class="rc-card">
+      <div class="rc-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="10" r="5" stroke="#E50914" stroke-width="1.5"/>
+          <path d="M6 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="#E50914" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M20 14 L26 8" stroke="#ff6b35" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2"/>
+          <path d="M22 8 L26 8 L26 12" stroke="#ff6b35" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="rc-card-label">Behavioral exploitation</div>
+      <div class="rc-card-title">Users adapt — they don't convert under friction</div>
+      <div class="rc-card-body">This isn't a sophisticated hack. The user noticed offline mode works without restriction and combined it with turning internet back on. It's "feature composition" — two intended behaviors whose intersection produces an unintended outcome. When enforcement increases friction without perceived value, users find another path.</div>
+      <
